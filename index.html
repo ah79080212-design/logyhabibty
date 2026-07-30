@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلطان & لوجي ❤️</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe6eb 0%, #ffc1cc 100%);
+            color: #4a4a4a;
+            text-align: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- شاشة كلمة السر --- */
+        #passcodeOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .passcode-box {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            max-width: 350px;
+            width: 100%;
+        }
+
+        .passcode-box h2 {
+            color: #d63384;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .passcode-box input {
+            width: 80%;
+            padding: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid #f8bbd0;
+            border-radius: 10px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        .passcode-box button {
+            background-color: #d63384;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .passcode-box button:hover {
+            background-color: #b8256f;
+        }
+
+        #errorMsg {
+            color: #e91e63;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* --- العناوين والعداد --- */
+        h1 {
+            color: #d63384;
+            margin-top: 10px;
+            font-size: 2.2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .counter-card {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 20px 0;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+            backdrop-filter: blur(5px);
+        }
+
+        .days {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #d63384;
+        }
+
+        .section-title {
+            color: #c2185b;
+            margin: 35px 0 15px 0;
+            font-size: 1.6rem;
+        }
+
+        /* --- قسم ليه بحبك (البطاقات القلابة) --- */
+        .reasons-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto 30px auto;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 160px;
+            height: 120px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+
+        .flip-card:hover .flip-card-inner, .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            font-weight: bold;
+        }
+
+        .flip-card-front {
+            background-color: #ffffff;
+            color: #d63384;
+            border: 2px solid #f8bbd0;
+            font-size: 1.1rem;
+        }
+
+        .flip-card-back {
+            background-color: #d63384;
+            color: white;
+            transform: rotateY(180deg);
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* --- معرض الصور بالطول --- */
+        .vertical-gallery {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            max-width: 500px;
+            margin: 20px auto;
+        }
+
+        .photo-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(214, 51, 132, 0.2);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            cursor: pointer;
+            object-fit: cover;
+            display: block;
+        }
+
+        .caption {
+            margin-top: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #c2185b;
+            line-height: 1.5;
+            padding: 0 5px;
+        }
+
+        /* --- المفاجأة والمودال --- */
+        .btn-surprise {
+            background-color: #d63384;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 25px 0;
+            box-shadow: 0 5px 15px rgba(214, 51, 132, 0.4);
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        .btn-surprise:hover {
+            background-color: #b8256f;
+            transform: scale(1.05);
+        }
+
+        #secretMsg {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 450px;
+            margin: 0 auto 30px auto;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            font-size: 1.1rem;
+            color: #4a4a4a;
+            line-height: 1.6;
+            border: 2px dashed #f8bbd0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal img {
+            max-width: 90%;
+            max-height: 85%;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        /* --- القلوب والموسيقى --- */
+        .heart {
+            position: fixed;
+            top: -10vh;
+            pointer-events: none;
+            z-index: 99;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        .music-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ffffff;
+            border: 2px solid #d63384;
+            color: #d63384;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة إدخال كلمة السر -->
+    <div id="passcodeOverlay">
+        <div class="passcode-box">
+            <h2>دخلي كلمة السر يا طفلة سلطان🔑❤️</h2>
+            <input type="password" id="passcodeInput" placeholder="****">
+            <br>
+            <button onclick="checkPasscode()">دخول</button>
+            <div id="errorMsg">كلمه السر غلط يا كسمك 😒</div>
+        </div>
+    </div>
+
+    <!-- زر الموسيقى -->
+   <audio id="bgMusic" loop>
+    <source src="angham.mp3" type="audio/mpeg">
+   </audio>
+   <button class="music-btn" onclick="toggleMusic()" title="تشغيل/إيقاف الموسيقى">🎵</button>
+
+
+
+    <h1>سلطان ❤️ لوجي</h1>
+
+    <div class="counter-card">
+        <span>بقالنا سوا أجمل: </span>
+        <span id="daysCount" class="days">300 يوم</span>
+    </div>
+
+    <!-- قسم ليه بحبك يا لوجي -->
+    <h2 class="section-title">ليه بحبك يا لوجي؟ 💌</h2>
+    <div class="reasons-container">
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">سبب 1 💖</div>
+                <div class="flip-card-back">عشان ضحكتك بتنور يومي كله ❤️</div>
+            </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">سبب 2 💖</div>
+                <div class="flip-card-back">علشان حضنك اللي بدوب فية ❤️</div>
+            </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">سبب 3 💖</div>
+                <div class="flip-card-back">علشان شفايفك اللي بحب طعمها ❤️</div>
+            </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">سبب 4 💖</div>
+                <div class="flip-card-back">علشان عيونك اللي بضعف قدامها❤️</div>
+            </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">سبب 5 💖</div>
+                <div class="flip-card-back">علشان انا سافل وانتي بتحبي سفالتي❤️</div>
+            </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+            <div class="flip-card-inner">
+                <div class="flip-card-front">سبب 6 💖</div>
+                <div class="flip-card-back">علشان أنتِ لوجي.. وخلاص ❤️</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- قائمة الـ 6 صور بالطول -->
+    <h2 class="section-title"> صور لوجي بنت سلطان ❤️</h2>
+    <div class="vertical-gallery">
+
+        <div class="photo-card">
+            <img src="p1.jpg" alt="صورة 1" onclick="openModal(this.src)">
+            <div class="caption">ضحكتك دي بتبني جوايا حياه جديدة ❤️</div>
+        </div>
+
+        <div class="photo-card">
+            <img src="p2.jpg" alt="صورة 2" onclick="openModal(this.src)">
+            <div class="caption">جمالك يا توتا يخلي أي حاجة ثانية في الدنيا تتنسى ❤️</div>
+        </div>
+
+        <div class="photo-card">
+            <img src="p3.jpg" alt="صورة 3" onclick="openModal(this.src)">
+            <div class="caption">عيونك فيها سحر يخلي قلبي يدق من غير استئذان ❤️</div>
+        </div>
+
+        <div class="photo-card">
+            <img src="p4.jpg" alt="صورة 4" onclick="openModal(this.src)">
+            <div class="caption">يا لوجي أنتِ أحلى وأرق حاجة حصلتلي في حياتي كلها ❤️</div>
+        </div>
+
+        <div class="photo-card">
+            <img src="p5.jpg" alt="صورة 5" onclick="openModal(this.src)">
+            <div class="caption">مفيش أميرة في الدنيا تقدر تأخد مكانك يا عيون سلطان ❤️</div>
+        </div>
+
+        <div class="photo-card">
+            <img src="p6.jpg" alt="صورة 6" onclick="openModal(this.src)">
+            <div class="caption">كل تفصيلة فيكي معمولة بحب عشان تخطفي قلبي ❤️</div>
+        </div>
+
+    </div>
+
+    <button class="btn-surprise" onclick="toggleSurprise()">دوس هنا لو عايزة مفاجأة يا بنوتة سلطان 🎁</button>
+
+    <div id="secretMsg">
+    انتي عرفاني مليش في شغل الهابي مسدج بس عايز اقولك اني بحبك يا لوجي و حبيت اعملك حاجة بسيطة تفرحك , عايزك تعرفني اني مليش غيرك يا توتا و مش عاوزك بعيد عني و متزعليش مني مهما حصل يا نور عين سلطان❤️
+        
+        انا ياما اتكلمت عنك و قولتلك كلام حلو ف انا مش جي اقول كلام و خلاص انا جاي اقولك كلمتين من قلبي يا لوجي انا ك سلطان انا كنت قافل علي قلبي ب مفتاح و رامي المفتاح بعيد خالص لما عرفتك كنت شايفك زي اي بنت اعرفها صاحبة بس قربنا سوا واحده واحده و فضلنا سوا مع بعض و قربنا اكتر و حبينا بعض و اعترفتلك ب حبي عايز اقولك يا لوجي انا محبتش قدك ولا حبيت زيك و متفكريش اني ممكن افكر ف حد فيكي او اخونك انتي نور عيني عايزك تفهمي ان محدش هيملي عيني مكانك حتي لو بعدنا مفيش حد هيدخل قلبي مكانك خالص بس مش هنبعد لاني هجيبك من شعرك انا بحبك يا لوجي و عايزك جنبي و محتاج حضنك طول الوقت ياريت متبعديش عني ولو زعلتك في يوم حقق عليا يا نور عيني حبيت اعملك حاجه بسيطة علشان تعرفي ان حبيبك بيعرف يبرمج بس و يارب تبسطك و زي ما قولتلك انا بحبك وعايزك جنبي طول العمر يا حبيبت العمر ❤️❤️.
+
+        لو كتبت كتير مش هوفي فيكي بس انا عايزك تعرفي بجد قد اية انا حبيتك و بحبك و بحب كل حاجة فيكي و بحبك ب عيوبك قبل مميزاتك دا لو فيكي عيب عاوزك معايا دايما و فحضني دايما وانتي قالعه ها و عايزك تكوني معايا في كل وقت مش عايز يعدي اي وقت منغيرك يا نور عيني و ثقي فيا و متخافيش مني انا اتغيرت للاحسن علشان عيونك انا مش هرجع زي زمان ولا هفكر فيكي تفكير كدا ولا كدا لاني وقعت علي وشي و حبيت ربنا يخليكي ليا يا نور عيني و ميحرمنيش من حضنك و شفايفك و عيونك ابدا ❤️
+    </div>
+
+    <!-- نافذة تكبير الصور -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <img id="modalImg" src="" alt="صورة مكبرة">
+    </div>
+
+    <script>
+        // --- كلمة السر المعدلة ---
+        const correctPasscode = "1811"; 
+
+        function checkPasscode() {
+            const input = document.getElementById('passcodeInput').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const overlay = document.getElementById('passcodeOverlay');
+
+            if (input === correctPasscode) {
+                overlay.style.display = "none";
+            } else {
+                errorMsg.style.display = "block";
+            }
+        }
+
+        // --- إظهار وإخفاء المفاجأة ---
+        function toggleSurprise() {
+            const msg = document.getElementById('secretMsg');
+            msg.style.display = (msg.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // --- تكبير الصورة ---
+        function openModal(src) {
+            document.getElementById('modalImg').src = src;
+            document.getElementById('imageModal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        // --- تساقط القلوب ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerText = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+            heart.style.opacity = Math.random();
+            heart.style.fontSize = Math.random() * 10 + 15 + 'px';
+            document.body.appendChild(heart);
+
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+        setInterval(createHeart, 400);
+
+        // --- تشغيل الموسيقى ---
+        function toggleMusic() {
+            const audio = document.getElementById('bgMusic');
+            if (audio.paused) {
+                audio.play();
+            } else {
+                audio.pause();
+            }
+        }
+    </script>
+</body>
+</html>
